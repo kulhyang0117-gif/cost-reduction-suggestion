@@ -1003,15 +1003,15 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
       <thead>
        <tr>
         <th rowspan="2" style="width:30px;">순</th>
-        <th rowspan="2" style="min-width:72px;">접수NO</th>
-        <th rowspan="2" style="min-width:100px;">제안일자</th>
-        <th rowspan="2" style="min-width:72px;">제안부서</th>
-        <th rowspan="2" style="min-width:65px;">제안자</th>
-        <th rowspan="2" style="min-width:210px;">제안 테마명</th>
+        <th rowspan="2" style="min-width:72px;cursor:pointer;user-select:none;" onclick="regSort('accno')">접수NO <span id="rsort-accno"></span></th>
+        <th rowspan="2" style="min-width:100px;cursor:pointer;user-select:none;" onclick="regSort('date')">제안일자 <span id="rsort-date"></span></th>
+        <th rowspan="2" style="min-width:72px;cursor:pointer;user-select:none;" onclick="regSort('dept')">제안부서 <span id="rsort-dept"></span></th>
+        <th rowspan="2" style="min-width:65px;cursor:pointer;user-select:none;" onclick="regSort('proposer')">제안자 <span id="rsort-proposer"></span></th>
+        <th rowspan="2" style="min-width:210px;cursor:pointer;user-select:none;" onclick="regSort('theme')">제안 테마명 <span id="rsort-theme"></span></th>
         <th rowspan="2" style="width:50px;">보기</th>
-        <th rowspan="2" style="min-width:70px;">진행상태<br>(R/Y/G)</th>
-        <th rowspan="2" style="min-width:75px;">효과분석</th>
-        <th rowspan="2" style="min-width:100px;">효과금액</th>
+        <th rowspan="2" style="min-width:70px;cursor:pointer;user-select:none;" onclick="regSort('status')">진행상태<br>(R/Y/G) <span id="rsort-status"></span></th>
+        <th rowspan="2" style="min-width:75px;cursor:pointer;user-select:none;" onclick="regSort('effect')">효과분석 <span id="rsort-effect"></span></th>
+        <th rowspan="2" style="min-width:100px;cursor:pointer;user-select:none;" onclick="regSort('amount')">효과금액 <span id="rsort-amount"></span></th>
         <th colspan="6" style="background:#163060;min-width:290px;">1차 심사결과</th>
         <th rowspan="2" style="background:#2c3e6a;min-width:55px;cursor:pointer;" onclick="bulkCheck('firstReview')" title="전체 체크/해제">1차<br>검토<br><input type="checkbox" id="hdr-firstReview" style="width:13px;height:13px;accent-color:#fff;pointer-events:none;" /></th>
         <th rowspan="2" style="background:#2c3e6a;min-width:55px;cursor:pointer;" onclick="bulkCheck('firstConfirmed')" title="전체 체크/해제">1차<br>확정<br><input type="checkbox" id="hdr-firstConfirmed" style="width:13px;height:13px;accent-color:#fff;pointer-events:none;" /></th>
@@ -1029,6 +1029,19 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
         <th class="sub-header" style="min-width:46px;">자동<br>집계</th>
         <th class="sub-header" style="min-width:60px;background:#2d8c6a;">채택<br>(점수)</th>
         <th class="sub-header" style="min-width:70px;background:#2d8c6a;">채택<br>(등급)</th>
+       </tr>
+       <tr style="background:#eef2f7;">
+        <td style="padding:3px 4px;"></td>
+        <td style="padding:3px 4px;"><select id="rf-col-accno" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option></select></td>
+        <td style="padding:3px 4px;"><select id="rf-col-date" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option></select></td>
+        <td style="padding:3px 4px;"><select id="rf-col-dept" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option></select></td>
+        <td style="padding:3px 4px;"><select id="rf-col-proposer" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option></select></td>
+        <td style="padding:3px 4px;"><input id="rf-col-theme" type="text" placeholder="🔍 테마명 검색" oninput="applyFilter()" style="width:100%;padding:2px 4px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"></td>
+        <td style="padding:3px 4px;"></td>
+        <td style="padding:3px 4px;"><select id="rf-col-status" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option><option value="G">G 완료</option><option value="Y">Y 진행</option><option value="R">R 미진행</option></select></td>
+        <td style="padding:3px 4px;"><select id="rf-col-effect" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option></select></td>
+        <td style="padding:3px 4px;"><select id="rf-col-amount" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option></select></td>
+        <td colspan="13" style="background:#eef2f7;"></td>
        </tr>
       </thead>
       <tbody id="reg-tbody"></tbody>
@@ -2282,12 +2295,28 @@ function getFilteredData(){
   const mo=document.getElementById('filter-month')?.value||'';
   const dept=document.getElementById('filter-dept')?.value||'';
   const status=document.getElementById('filter-status')?.value||'';
+  const rfAccno=document.getElementById('rf-col-accno')?.value||'';
+  const rfDate=document.getElementById('rf-col-date')?.value||'';
+  const rfDept2=document.getElementById('rf-col-dept')?.value||'';
+  const rfProposer=document.getElementById('rf-col-proposer')?.value||'';
+  const rfTheme=(document.getElementById('rf-col-theme')?.value||'').trim().toLowerCase();
+  const rfStatus2=document.getElementById('rf-col-status')?.value||'';
+  const rfEffect=document.getElementById('rf-col-effect')?.value||'';
+  const rfAmount=document.getElementById('rf-col-amount')?.value||'';
   return tableData.filter(r=>{
     const parts=(r.date||'').split('-');
     if(yr&&parts[0]!==yr) return false;
     if(mo&&parts[1]!==mo) return false;
     if(dept&&r.dept!==dept) return false;
     if(status&&r.status!==status) return false;
+    if(rfAccno&&fmtAccNo(r)!==rfAccno) return false;
+    if(rfDate&&!(r.date||'').startsWith(rfDate)) return false;
+    if(rfDept2&&r.dept!==rfDept2) return false;
+    if(rfProposer&&!(r.proposer||'').split(',').map(s=>s.trim()).includes(rfProposer)) return false;
+    if(rfTheme&&!(r.theme||'').toLowerCase().includes(rfTheme)) return false;
+    if(rfStatus2&&r.status!==rfStatus2) return false;
+    if(rfEffect&&r.effectType!==rfEffect) return false;
+    if(rfAmount&&r.effectAmount!==rfAmount) return false;
     return true;
   });
 }
@@ -2307,6 +2336,11 @@ function initYearFilter(){
   }
 }
 function applyFilter(){renderTable();}
+let _regSort={col:'',dir:1};
+function regSort(col){
+  if(_regSort.col===col){_regSort.dir*=-1;}else{_regSort={col,dir:1};}
+  renderTable();
+}
 
 // 접수NO 포맷: r.no 기준 순번 + r.date 기준 연도 → "2025-001"
 function fmtAccNo(r){
@@ -2329,7 +2363,36 @@ function nextAccNo(){
 
 function renderTable(){
   const tbody=document.getElementById('reg-tbody');
+  // 컬럼 필터 드롭다운 채우기 (현재 선택값 유지)
+  function fillRegSel(id,vals){
+    const el=document.getElementById(id);if(!el)return;
+    const cur=el.value;
+    el.innerHTML='<option value="">전체</option>'+[...new Set(vals)].filter(Boolean).sort().map(v=>`<option value="${escH(v)}"${v===cur?' selected':''}>${escH(v)}</option>`).join('');
+  }
+  fillRegSel('rf-col-accno',tableData.map(r=>fmtAccNo(r)));
+  fillRegSel('rf-col-date',tableData.map(r=>(r.date||'').substring(0,7)));
+  fillRegSel('rf-col-dept',tableData.map(r=>r.dept||''));
+  fillRegSel('rf-col-proposer',tableData.flatMap(r=>(r.proposer||'').split(',').map(s=>s.trim())));
+  fillRegSel('rf-col-effect',ET);
+  fillRegSel('rf-col-amount',tableData.map(r=>r.effectAmount||'').filter(v=>v&&v!=='-'));
   const filtered=getFilteredData();
+  // 정렬
+  if(_regSort.col){
+    filtered.sort((a,b)=>{
+      const d=_regSort.dir;
+      if(_regSort.col==='accno') return d*((a.no||0)-(b.no||0));
+      if(_regSort.col==='amount'){const toN=s=>parseInt(String(s||'').replace(/[^0-9-]/g,''))||0;return d*(toN(a.effectAmount)-toN(b.effectAmount));}
+      const map={date:'date',dept:'dept',proposer:'proposer',theme:'theme',effect:'effectType',status:'status'};
+      const key=map[_regSort.col];
+      const va=String(a[key]||'');const vb=String(b[key]||'');
+      return d*(va<vb?-1:va>vb?1:0);
+    });
+  }
+  // 정렬 아이콘 업데이트
+  ['accno','date','dept','proposer','theme','status','effect','amount'].forEach(c=>{
+    const el=document.getElementById('rsort-'+c);
+    if(el) el.textContent=_regSort.col===c?(_regSort.dir===1?' ▲':' ▼'):'';
+  });
   if(!filtered.length){tbody.innerHTML='<tr><td colspan="21" class="no-data">'+(tableData.length?'조회 조건에 맞는 제안이 없습니다.':'등록된 제안이 없습니다.')+'</td></tr>';updCards(filtered);return;}
   const canFR = currentUser && currentUser.dept === '품질팀';
   const canFC = currentUser && currentUser.dept === '공장장';
