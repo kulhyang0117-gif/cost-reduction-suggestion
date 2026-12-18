@@ -3929,11 +3929,29 @@ function resetUserPassword(i){
   const users=getUsers();
   const u=users[i];
   const tmpPw='1234';
-  if(!confirm('[ 비밀번호 초기화 ]\n\n대상: '+(u.name||u.email)+'\n\n비밀번호를 임시 비밀번호('+tmpPw+')로 초기화합니다.\n계속하시겠습니까?'))return;
+  const hasEmail=!!(u.email&&u.email.includes('@'));
+  const emailMsg=hasEmail?'\n이메일('+u.email+')로 임시 비밀번호를 발송합니다.':'\n등록된 이메일이 없어 이메일 발송은 생략됩니다.';
+  if(!confirm('[ 비밀번호 초기화 ]\n\n대상: '+(u.name||u.email)+emailMsg+'\n\n계속하시겠습니까?'))return;
   users[i].password=tmpPw;
   saveUsers(users);
   sbSyncUsers(users);
-  alert('비밀번호가 초기화되었습니다.\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n사용자에게 임시 비밀번호를 전달하고\n로그인 후 비밀번호를 변경하도록 안내하세요.');
+  if(hasEmail){
+    fetch('/api/send-email',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({toEmail:u.email,toName:u.name||u.email,tmpPw})
+    }).then(r=>r.json()).then(d=>{
+      if(d.success){
+        alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 완료: '+u.email);
+      }else{
+        alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 실패: '+d.error+'\n수동으로 임시 비밀번호를 전달하세요.');
+      }
+    }).catch(()=>{
+      alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 중 오류 발생\n수동으로 임시 비밀번호를 전달하세요.');
+    });
+  }else{
+    alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 주소가 없어 발송하지 못했습니다.\n수동으로 임시 비밀번호를 전달하세요.');
+  }
 }
 function showImgPreview(src,e){
   const p=document.getElementById('img-hover-preview');
