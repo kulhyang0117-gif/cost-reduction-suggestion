@@ -3950,8 +3950,8 @@ function resetUserPassword(i){
       }else{
         alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 실패: '+d.error+'\n수동으로 임시 비밀번호를 전달하세요.');
       }
-    }).catch(()=>{
-      alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 중 오류 발생\n수동으로 임시 비밀번호를 전달하세요.');
+    }).catch((err)=>{
+      alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 오류: '+(err&&err.message?err.message:'알 수 없는 오류')+'\n수동으로 임시 비밀번호를 전달하세요.');
     });
   }else{
     alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 주소가 없어 발송하지 못했습니다.\n수동으로 임시 비밀번호를 전달하세요.');

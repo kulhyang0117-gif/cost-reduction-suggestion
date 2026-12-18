@@ -159,7 +159,9 @@ module.exports = async function handler(req2, res) {
   if (req2.method === 'OPTIONS') return res.status(200).end();
   if (req2.method !== 'POST')   return res.status(405).json({ error: 'Method not allowed' });
 
-  const { to, subject, html } = req2.body || {};
+  let body = req2.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch(e) { body = {}; } }
+  const { to, subject, html } = body || {};
   if (!to || !subject || !html) {
     return res.status(400).json({ error: 'to, subject, html 필드가 필요합니다.' });
   }

@@ -1,5 +1,10 @@
 {
   "rewrites": [
     { "source": "/", "destination": "/원가절감 제안제도.html" }
-  ]
+  ],
+  "functions": {
+    "api/send-email.js": {
+      "maxDuration": 30
+    }
+  }
 }
