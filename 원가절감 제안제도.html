@@ -2134,7 +2134,8 @@ function renderUsersTab(){
 <td style="padding:8px 10px;text-align:center;font-size:11px;color:#aaa;">${(u.createdAt||'').substring(0,10)}</td>
 <td style="padding:8px 10px;text-align:center;">
  ${u.status==='pending'?`<button onclick="approveUser(${i})" style="background:#28a745;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;margin-right:4px;">승인</button><button onclick="rejectUser(${i})" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;">거절</button>`:''}
- <button onclick="openPwChangeModal(${i})" style="background:#4a5568;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;margin-left:4px;">비밀번호</button>
+ <button onclick="openPwChangeModal(${i})" style="background:#4a5568;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;margin-left:4px;">비밀번호 변경</button>
+ <button onclick="resetUserPassword(${i})" style="background:#c0392b;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;margin-left:4px;">비밀번호 초기화</button>
  <button onclick="deleteUser(${i})" style="background:#888;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;margin-left:4px;">삭제</button>
 </td>
 </tr>`;
@@ -3923,6 +3924,16 @@ function submitPwChange(){
   }
   closePwChangeModal();
   alert('비밀번호가 변경되었습니다.');
+}
+function resetUserPassword(i){
+  const users=getUsers();
+  const u=users[i];
+  const tmpPw='1234';
+  if(!confirm('[ 비밀번호 초기화 ]\n\n대상: '+(u.name||u.email)+'\n\n비밀번호를 임시 비밀번호('+tmpPw+')로 초기화합니다.\n계속하시겠습니까?'))return;
+  users[i].password=tmpPw;
+  saveUsers(users);
+  sbSyncUsers(users);
+  alert('비밀번호가 초기화되었습니다.\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n사용자에게 임시 비밀번호를 전달하고\n로그인 후 비밀번호를 변경하도록 안내하세요.');
 }
 function showImgPreview(src,e){
   const p=document.getElementById('img-hover-preview');
