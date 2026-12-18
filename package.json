@@ -1,5 +1,5 @@
 {
-  "dependencies": {
-    "nodemailer": "^6.9.14"
-  }
+  "name": "cost-reduction-suggestion",
+  "version": "1.0.0",
+  "dependencies": {}
 }
