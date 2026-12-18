@@ -941,14 +941,14 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
      <table style="font-size:12px;">
       <thead>
        <tr>
-        <th style="min-width:90px;">접수NO</th>
-        <th style="min-width:100px;">제안일자</th>
-        <th style="min-width:75px;">제안부서</th>
-        <th style="min-width:70px;">제안자</th>
-        <th style="min-width:220px;">제안 테마명</th>
-        <th style="min-width:85px;">효과분석</th>
-        <th style="min-width:75px;">진행상태</th>
-        <th style="min-width:120px;">효과금액</th>
+        <th style="min-width:90px;cursor:pointer;user-select:none;" onclick="propSort('accno')">접수NO <span id="psort-accno"></span></th>
+        <th style="min-width:100px;cursor:pointer;user-select:none;" onclick="propSort('date')">제안일자 <span id="psort-date"></span></th>
+        <th style="min-width:75px;cursor:pointer;user-select:none;" onclick="propSort('dept')">제안부서 <span id="psort-dept"></span></th>
+        <th style="min-width:70px;cursor:pointer;user-select:none;" onclick="propSort('proposer')">제안자 <span id="psort-proposer"></span></th>
+        <th style="min-width:220px;cursor:pointer;user-select:none;" onclick="propSort('theme')">제안 테마명 <span id="psort-theme"></span></th>
+        <th style="min-width:85px;cursor:pointer;user-select:none;" onclick="propSort('effect')">효과분석 <span id="psort-effect"></span></th>
+        <th style="min-width:75px;cursor:pointer;user-select:none;" onclick="propSort('status')">진행상태 <span id="psort-status"></span></th>
+        <th style="min-width:120px;cursor:pointer;user-select:none;" onclick="propSort('amount')">효과금액 <span id="psort-amount"></span></th>
         <th style="width:65px;">상세</th>
         <th style="width:65px;">수정</th>
         <th style="width:40px;"></th>
@@ -3229,6 +3229,11 @@ async function saveProposalToRegister(){
   clearProposalForm();
   alert(wasEdit?'수정이 저장되었습니다.':'접수대장에 저장되었습니다.');
 }
+let _propSort={col:'',dir:1};
+function propSort(col){
+  if(_propSort.col===col){_propSort.dir*=-1;}else{_propSort={col,dir:1};}
+  renderProposalList();
+}
 function renderProposalList(){
   const tbody=document.getElementById('prop-tbody');
   if(!tbody) return;
@@ -3277,6 +3282,26 @@ function renderProposalList(){
     if(pfStatus2&&r.status!==pfStatus2) return false;
     if(pfAmount&&!(r.effectAmount||'').toLowerCase().includes(pfAmount)) return false;
     return true;
+  });
+  // 정렬
+  if(_propSort.col){
+    rows.sort((a,b)=>{
+      const d=_propSort.dir;
+      if(_propSort.col==='accno') return d*((a.no||0)-(b.no||0));
+      if(_propSort.col==='amount'){
+        const toN=s=>parseInt(String(s||'').replace(/[^0-9-]/g,''))||0;
+        return d*(toN(a.effectAmount)-toN(b.effectAmount));
+      }
+      const map={date:'date',dept:'dept',proposer:'proposer',theme:'theme',effect:'effectType',status:'status'};
+      const key=map[_propSort.col];
+      const va=String(a[key]||'');const vb=String(b[key]||'');
+      return d*(va<vb?-1:va>vb?1:0);
+    });
+  }
+  // 정렬 아이콘 업데이트
+  ['accno','date','dept','proposer','theme','effect','status','amount'].forEach(c=>{
+    const el=document.getElementById('psort-'+c);
+    if(el) el.textContent=_propSort.col===c?(_propSort.dir===1?' ▲':' ▼'):'';
   });
   if(!rows.length){tbody.innerHTML='<tr><td colspan="11" class="no-data">등록된 제안서가 없습니다.</td></tr>';return;}
   tbody.innerHTML=rows.map((r,i)=>`<tr style="cursor:pointer;" onclick="viewProposal(${r.id})">
