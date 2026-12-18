@@ -3929,33 +3929,11 @@ function resetUserPassword(i){
   const users=getUsers();
   const u=users[i];
   const tmpPw='1234';
-  const hasEmail=!!(u.email&&u.email.includes('@'));
-  const emailMsg=hasEmail?'\n이메일('+u.email+')로 임시 비밀번호를 발송합니다.':'\n등록된 이메일이 없어 이메일 발송은 생략됩니다.';
-  if(!confirm('[ 비밀번호 초기화 ]\n\n대상: '+(u.name||u.email)+emailMsg+'\n\n계속하시겠습니까?'))return;
+  if(!confirm('[ 비밀번호 초기화 ]\n\n대상: '+(u.name||u.email)+'\n\n비밀번호를 임시 비밀번호('+tmpPw+')로 초기화합니다.\n계속하시겠습니까?'))return;
   users[i].password=tmpPw;
   saveUsers(users);
   sbSyncUsers(users);
-  if(hasEmail){
-    fetch('/api/send-email',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        to:u.email,
-        subject:'[신성오토텍] 원가절감 제안제도 임시 비밀번호 안내',
-        html:`<div style="font-family:'맑은 고딕',sans-serif;max-width:480px;margin:0 auto;padding:30px 24px;border:1px solid #e0e6ed;border-radius:10px;"><div style="background:#1a3a5c;padding:16px 20px;border-radius:8px 8px 0 0;margin:-30px -24px 24px;"><h2 style="color:#fff;margin:0;font-size:16px;">신성오토텍 원가절감 제안제도</h2></div><p style="font-size:14px;color:#333;">안녕하세요, <strong>${u.name||u.email}</strong> 님.</p><p style="font-size:14px;color:#333;">관리자에 의해 비밀번호가 초기화되었습니다.<br>아래 임시 비밀번호로 로그인 후 반드시 비밀번호를 변경해 주세요.</p><div style="background:#f0f5fa;border-left:4px solid #c0392b;padding:16px 20px;margin:20px 0;border-radius:0 6px 6px 0;"><div style="font-size:12px;color:#888;margin-bottom:4px;">임시 비밀번호</div><div style="font-size:28px;font-weight:700;color:#c0392b;letter-spacing:4px;">${tmpPw}</div></div><p style="font-size:12px;color:#aaa;margin-top:24px;border-top:1px solid #eee;padding-top:14px;">본 메일은 발신 전용입니다. 문의사항은 관리자에게 연락하세요.</p></div>`
-      })
-    }).then(r=>r.json()).then(d=>{
-      if(d.success){
-        alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 완료: '+u.email);
-      }else{
-        alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 실패: '+d.error+'\n수동으로 임시 비밀번호를 전달하세요.');
-      }
-    }).catch((err)=>{
-      alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 발송 오류: '+(err&&err.message?err.message:'알 수 없는 오류')+'\n수동으로 임시 비밀번호를 전달하세요.');
-    });
-  }else{
-    alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n이메일 주소가 없어 발송하지 못했습니다.\n수동으로 임시 비밀번호를 전달하세요.');
-  }
+  alert('비밀번호 초기화 완료\n\n대상: '+(u.name||u.email)+'\n임시 비밀번호: '+tmpPw+'\n\n사용자에게 임시 비밀번호를 전달하세요.');
 }
 function showImgPreview(src,e){
   const p=document.getElementById('img-hover-preview');
