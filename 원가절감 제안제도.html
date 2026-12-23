@@ -2429,12 +2429,13 @@ function renderTable(){
     const frsDis = (!canFC || !r.firstReview || r.firstConfirmed) ? 'disabled' : '';
     const frsStyle = frsDis ? 'opacity:0.5;cursor:not-allowed;background:#dce8f8;' : 'background:#dce8f8;';
     const frsTit = !canFC ? '권한 없음' : (!r.firstReview ? '1차 검토 완료 후 가능' : (r.firstConfirmed ? '1차 확정 후 수정 불가' : '1차 심사결과 점수 입력'));
-    // 1차 검토 완료됐으나 미설정 시: 유형효과=효과금액 기준, 실현성/지속성=1차 검토결과 값
-    if(r.firstReview && !r.firstResultTypeScore){
-      r.firstResultTypeScore=calcAutoScore(r.effectAmount,0,0).typeScore;
-      if(!r.firstResultRealizabilityScore) r.firstResultRealizabilityScore=r.realizabilityScore||0;
-      if(!r.firstResultContinuityScore) r.firstResultContinuityScore=r.continuityScore||0;
-      saveData();
+    // 1차 검토 완료됐으나 미설정 시 각 필드 독립적으로 보정
+    if(r.firstReview){
+      let changed=false;
+      if(!r.firstResultTypeScore){r.firstResultTypeScore=calcAutoScore(r.effectAmount,0,0).typeScore;changed=true;}
+      if(!r.firstResultRealizabilityScore&&r.realizabilityScore){r.firstResultRealizabilityScore=r.realizabilityScore;changed=true;}
+      if(!r.firstResultContinuityScore&&r.continuityScore){r.firstResultContinuityScore=r.continuityScore;changed=true;}
+      if(changed)saveData();
     }
     const frsTotal = (r.firstResultTypeScore||0)+(r.firstResultRealizabilityScore||0)+(r.firstResultContinuityScore||0);
     if(frsTotal>0){r.firstResultScore=frsTotal;r.firstResultGrade=calcGrade(frsTotal);}
