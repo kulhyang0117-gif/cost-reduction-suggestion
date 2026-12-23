@@ -253,14 +253,14 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
     <div class="form-group form-grid-full"><label>제안 테마명 *</label><textarea id="fd-theme" rows="3" placeholder="제안 내용을 상세히 입력하세요"></textarea></div>
     <div class="form-group"><label>효과분석</label><select id="fd-effectType"></select></div>
     <div class="form-group"><label>효과금액</label><input type="text" id="fd-effectAmount" placeholder="예: 1,200,000 또는 -" oninput="updModalTypeScore()"/></div>
-    <div class="form-group"><label>2차 심사결과 - 채택(점수)</label><input type="number" id="fd-secondScore" min="0" value="0" oninput="updModalSecond()" style="width:100%;padding:8px 10px;border:1px solid #dee2e6;border-radius:5px;font-size:12.5px;font-family:inherit;"/></div>
-    <div class="form-group"><label>2차 심사결과 - 채택(등급)</label><div id="fd-secondGradeDisplay" style="padding:8px 10px;font-weight:700;font-size:13px;color:#1a3a5c;">-</div></div>
+    <div class="form-group"><label>최종 심사결과 - 채택(점수)</label><input type="number" id="fd-secondScore" min="0" value="0" oninput="updModalSecond()" style="width:100%;padding:8px 10px;border:1px solid #dee2e6;border-radius:5px;font-size:12.5px;font-family:inherit;"/></div>
+    <div class="form-group"><label>최종 심사결과 - 채택(등급)</label><div id="fd-secondGradeDisplay" style="padding:8px 10px;font-weight:700;font-size:13px;color:#1a3a5c;">-</div></div>
     <div class="form-group"><label>비고</label><input type="text" id="fd-remark" placeholder="비고 입력"/></div>
    </div>
    <input type="hidden" id="m-edit-id" value=""/>
    <div class="score-section">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-     <h4 style="margin:0;">&#128203; 1차 검토결과 점수</h4>
+     <h4 style="margin:0;">&#128203; 1차 심사결과 점수</h4>
      <button type="button" class="btn" style="padding:4px 12px;font-size:11px;background:#2d5a8c;color:#fff;" onclick="autoCalcScoreFromProposal()" title="제안서 효과금액·실현성·지속성 기준으로 자동 산출">&#9889; 자동 집계</button>
      <span style="font-size:10px;color:#888;">제안서 저장 시에도 자동 산출됩니다</span>
     </div>
@@ -1012,12 +1012,12 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
         <th rowspan="2" style="min-width:70px;cursor:pointer;user-select:none;" onclick="regSort('status')">진행상태<br>(R/Y/G) <span id="rsort-status"></span></th>
         <th rowspan="2" style="min-width:75px;cursor:pointer;user-select:none;" onclick="regSort('effect')">효과분석 <span id="rsort-effect"></span></th>
         <th rowspan="2" style="min-width:100px;cursor:pointer;user-select:none;" onclick="regSort('amount')">효과금액 <span id="rsort-amount"></span></th>
-        <th colspan="6" style="background:#163060;min-width:290px;">1차 검토결과</th>
+        <th colspan="6" style="background:#163060;min-width:290px;">1차 심사결과</th>
         <th rowspan="2" style="background:#2c3e6a;min-width:55px;cursor:pointer;" onclick="bulkCheck('firstReview')" title="전체 체크/해제">1차<br>검토<br><input type="checkbox" id="hdr-firstReview" style="width:13px;height:13px;accent-color:#fff;pointer-events:none;" /></th>
-        <th colspan="6" style="background:#2d5a9e;min-width:290px;">1차 심사결과</th>
+        <th colspan="6" style="background:#2d5a9e;min-width:290px;">2차 심사결과</th>
         <th rowspan="2" style="min-width:90px;">비고</th>
         <th rowspan="2" style="background:#2c3e6a;min-width:55px;cursor:pointer;" onclick="bulkCheck('firstConfirmed')" title="전체 체크/해제">1차<br>확정<br><input type="checkbox" id="hdr-firstConfirmed" style="width:13px;height:13px;accent-color:#fff;pointer-events:none;" /></th>
-        <th colspan="2" style="background:#1a5c3a;min-width:130px;">2차 심사결과</th>
+        <th colspan="2" style="background:#1a5c3a;min-width:130px;">최종 심사결과</th>
         <th rowspan="2" style="background:#1a5c3a;min-width:55px;cursor:pointer;" onclick="bulkCheck('secondConfirmed')" title="전체 체크/해제">2차<br>확정<br><input type="checkbox" id="hdr-secondConfirmed" style="width:13px;height:13px;accent-color:#4aabf0;pointer-events:none;" /></th>
         <th rowspan="2" style="width:30px;"></th>
        </tr>
@@ -1664,8 +1664,8 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
       <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;background:#f0f4f8;border-left:4px solid #2d5a8c;">
        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:68px;"><span style="background:#2d5a8c;color:#fff;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap;font-family:monospace;">08dede2</span><span style="font-size:10px;color:#888;white-space:nowrap;">2026-06-16</span></div>
        <div>
-        <div style="font-size:13px;font-weight:600;color:#1a3a5c;">1·2차 심사결과 사이 확정 체크박스 추가</div>
-        <div style="font-size:11px;color:#6b7a8d;margin-top:2px;">feat: 1차·2차 심사결과 사이 및 2차 심사결과 옆에 확정 체크박스 추가</div>
+        <div style="font-size:13px;font-weight:600;color:#1a3a5c;">1·최종 심사결과 사이 확정 체크박스 추가</div>
+        <div style="font-size:11px;color:#6b7a8d;margin-top:2px;">feat: 1차·최종 심사결과 사이 및 최종 심사결과 옆에 확정 체크박스 추가</div>
        </div>
       </div>
 
@@ -1688,16 +1688,16 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
       <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;background:#f0f4f8;border-left:4px solid #2d5a8c;">
        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:68px;"><span style="background:#2d5a8c;color:#fff;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap;font-family:monospace;">a2a0423</span><span style="font-size:10px;color:#888;white-space:nowrap;">2026-06-16</span></div>
        <div>
-        <div style="font-size:13px;font-weight:600;color:#1a3a5c;">2차 심사결과 컬럼 녹색 계열로 색상 구분</div>
-        <div style="font-size:11px;color:#6b7a8d;margin-top:2px;">feat: 2차 심사결과 컬럼을 녹색 계열로 1차와 색상 구분</div>
+        <div style="font-size:13px;font-weight:600;color:#1a3a5c;">최종 심사결과 컬럼 녹색 계열로 색상 구분</div>
+        <div style="font-size:11px;color:#6b7a8d;margin-top:2px;">feat: 최종 심사결과 컬럼을 녹색 계열로 1차와 색상 구분</div>
        </div>
       </div>
 
       <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;background:#f0f4f8;border-left:4px solid #2d5a8c;">
        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:68px;"><span style="background:#2d5a8c;color:#fff;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap;font-family:monospace;">0393f95</span><span style="font-size:10px;color:#888;white-space:nowrap;">2026-06-16</span></div>
        <div>
-        <div style="font-size:13px;font-weight:600;color:#1a3a5c;">접수대장 2차 심사결과 수기입력 + 채택 등급 자동계산</div>
-        <div style="font-size:11px;color:#6b7a8d;margin-top:2px;">feat: 접수대장 2차 심사결과를 채택(점수) 수기입력 + 채택(등급) 자동계산으로 변경</div>
+        <div style="font-size:13px;font-weight:600;color:#1a3a5c;">접수대장 최종 심사결과 수기입력 + 채택 등급 자동계산</div>
+        <div style="font-size:11px;color:#6b7a8d;margin-top:2px;">feat: 접수대장 최종 심사결과를 채택(점수) 수기입력 + 채택(등급) 자동계산으로 변경</div>
        </div>
       </div>
 
@@ -2422,13 +2422,13 @@ function renderTable(){
     const frDis = (!canFR || r.firstConfirmed) ? 'disabled' : '';
     const fcDis = (!canFC || !r.firstReview) ? 'disabled' : '';
     const scDis = (!canSC || !r.firstConfirmed) ? 'disabled' : '';
-    // 1차 검토결과 점수: 품질팀만, 1차검토 전에만 수정 가능
+    // 1차 심사결과 점수: 품질팀만, 1차검토 전에만 수정 가능
     const scoreDis = (!canFR || r.firstReview) ? 'disabled' : '';
     const scoreStyle = scoreDis ? 'opacity:0.5;cursor:not-allowed;' : '';
-    // 1차 심사결과(공장장): 공장장만, 1차검토 완료 후, 1차확정 전
+    // 2차 심사결과(공장장): 공장장만, 1차검토 완료 후, 1차확정 전
     const frsDis = (!canFC || !r.firstReview || r.firstConfirmed) ? 'disabled' : '';
     const frsStyle = frsDis ? 'opacity:0.5;cursor:not-allowed;background:#dce8f8;' : 'background:#dce8f8;';
-    const frsTit = !canFC ? '권한 없음' : (!r.firstReview ? '1차 검토 완료 후 가능' : (r.firstConfirmed ? '1차 확정 후 수정 불가' : '1차 심사결과 점수 입력'));
+    const frsTit = !canFC ? '권한 없음' : (!r.firstReview ? '1차 검토 완료 후 가능' : (r.firstConfirmed ? '1차 확정 후 수정 불가' : '2차 심사결과 점수 입력'));
     // 1차 검토 완료됐으나 미설정 시 각 필드 독립적으로 보정
     if(r.firstReview){
       let changed=false;
@@ -2521,7 +2521,7 @@ function updF(rid,field,val){
   // 상위 단계 확정 후 하위 변경 방지
   if(field==='firstReview' && r.firstConfirmed) return;
   r[field]=val;
-  // 1차 검토 완료 시 유형효과 자동계산 + 실현성/지속성 1차 검토결과 값으로 기본 셋팅
+  // 1차 검토 완료 시 유형효과 자동계산 + 실현성/지속성 1차 심사결과 값으로 기본 셋팅
   if(field==='firstReview' && val){
     r.firstResultTypeScore=calcAutoScore(r.effectAmount,0,0).typeScore;
     r.firstResultRealizabilityScore=r.realizabilityScore||0;
@@ -4098,17 +4098,17 @@ ${row2('접수 NO',`<b>${escH(fmtAccNo(r))}</b>`,'제안일자',escH(r.date||'-'
 ${row2('제안부서',escH(r.dept||'-'),'제안자',escH(r.proposer||'-'))}
 ${row2('진행상태',`<span class="badge badge-${r.status||'R'}">${stLabel}</span>`,'효과구분',escH(r.effectType||'-'))}
 ${row2('효과금액',escH(r.effectAmount||'-'),'제안주제','<span style="white-space:pre-wrap;">'+escH(r.theme||'-')+'</span>')}
-${secH('1차 검토결과','#2c3e6a')}
+${secH('1차 심사결과','#2c3e6a')}
 ${row2('유형효과(50)',r.typeScore||0,'실현성(30)',r.realizabilityScore||0)}
 ${row2('지속성(20)',r.continuityScore||0,'','')}
 ${row2('1차 합계',`<b>${score}점</b>`,'1차 등급',gradeHtml(grade))}
 ${row2('1차 검토',chk(r.firstReview),'','')}
-${secH('1차 심사결과','#2d5a9e')}
+${secH('2차 심사결과','#2d5a9e')}
 ${row2('유형효과(50)',r.firstResultTypeScore||0,'실현성(30)',r.firstResultRealizabilityScore||0)}
 ${row2('지속성(20)',r.firstResultContinuityScore||0,'','')}
 ${(()=>{const t=(r.firstResultTypeScore||0)+(r.firstResultRealizabilityScore||0)+(r.firstResultContinuityScore||0);return row2('1차 합계',`<b>${t}점</b>`,'1차 등급',gradeHtml(t>0?(r.firstResultGrade||calcGrade(t)):'-'));})()}
 ${row2('1차 확정',chk(r.firstConfirmed),'비고',escH(r.remark||'-'))}
-${secH('2차 심사결과','#1a5c3a')}
+${secH('최종 심사결과','#1a5c3a')}
 ${row2('채택점수',r.secondScore||0,'채택등급',gradeHtml(r.secondScore>0?(r.secondGrade||calcGrade(r.secondScore)):'-'))}
 ${row2('2차 확정',chk(r.secondConfirmed),'','')}
 </table>`;
