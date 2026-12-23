@@ -260,7 +260,7 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
    <input type="hidden" id="m-edit-id" value=""/>
    <div class="score-section">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-     <h4 style="margin:0;">&#128203; 1차 심사결과 점수</h4>
+     <h4 style="margin:0;">&#128203; 1차 검토결과 점수</h4>
      <button type="button" class="btn" style="padding:4px 12px;font-size:11px;background:#2d5a8c;color:#fff;" onclick="autoCalcScoreFromProposal()" title="제안서 효과금액·실현성·지속성 기준으로 자동 산출">&#9889; 자동 집계</button>
      <span style="font-size:10px;color:#888;">제안서 저장 시에도 자동 산출됩니다</span>
     </div>
@@ -1012,8 +1012,9 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
         <th rowspan="2" style="min-width:70px;cursor:pointer;user-select:none;" onclick="regSort('status')">진행상태<br>(R/Y/G) <span id="rsort-status"></span></th>
         <th rowspan="2" style="min-width:75px;cursor:pointer;user-select:none;" onclick="regSort('effect')">효과분석 <span id="rsort-effect"></span></th>
         <th rowspan="2" style="min-width:100px;cursor:pointer;user-select:none;" onclick="regSort('amount')">효과금액 <span id="rsort-amount"></span></th>
-        <th colspan="6" style="background:#163060;min-width:290px;">1차 심사결과</th>
+        <th colspan="6" style="background:#163060;min-width:290px;">1차 검토결과</th>
         <th rowspan="2" style="background:#2c3e6a;min-width:55px;cursor:pointer;" onclick="bulkCheck('firstReview')" title="전체 체크/해제">1차<br>검토<br><input type="checkbox" id="hdr-firstReview" style="width:13px;height:13px;accent-color:#fff;pointer-events:none;" /></th>
+        <th colspan="2" style="background:#2d5a9e;min-width:130px;">1차 심사결과</th>
         <th rowspan="2" style="background:#2c3e6a;min-width:55px;cursor:pointer;" onclick="bulkCheck('firstConfirmed')" title="전체 체크/해제">1차<br>확정<br><input type="checkbox" id="hdr-firstConfirmed" style="width:13px;height:13px;accent-color:#fff;pointer-events:none;" /></th>
         <th colspan="2" style="background:#1a5c3a;min-width:130px;">2차 심사결과</th>
         <th rowspan="2" style="background:#1a5c3a;min-width:55px;cursor:pointer;" onclick="bulkCheck('secondConfirmed')" title="전체 체크/해제">2차<br>확정<br><input type="checkbox" id="hdr-secondConfirmed" style="width:13px;height:13px;accent-color:#4aabf0;pointer-events:none;" /></th>
@@ -1027,6 +1028,8 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
         <th class="sub-header" style="min-width:46px;">실현성<br>(30)</th>
         <th class="sub-header" style="min-width:46px;">지속성<br>(20)</th>
         <th class="sub-header" style="min-width:46px;">자동<br>집계</th>
+        <th class="sub-header" style="min-width:60px;background:#3a6ea8;">채택<br>(점수)</th>
+        <th class="sub-header" style="min-width:70px;background:#3a6ea8;">채택<br>(등급)</th>
         <th class="sub-header" style="min-width:60px;background:#2d8c6a;">채택<br>(점수)</th>
         <th class="sub-header" style="min-width:70px;background:#2d8c6a;">채택<br>(등급)</th>
        </tr>
@@ -1041,7 +1044,7 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
         <td style="padding:3px 4px;"><select id="rf-col-status" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option><option value="G">G 완료</option><option value="Y">Y 진행</option><option value="R">R 미진행</option></select></td>
         <td style="padding:3px 4px;"><select id="rf-col-effect" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option></select></td>
         <td style="padding:3px 4px;"><select id="rf-col-amount" onchange="applyFilter()" style="width:100%;padding:2px;border:1px solid #c8d0da;border-radius:3px;font-size:10px;font-family:inherit;box-sizing:border-box;"><option value="">전체</option></select></td>
-        <td colspan="13" style="background:#eef2f7;"></td>
+        <td colspan="15" style="background:#eef2f7;"></td>
        </tr>
       </thead>
       <tbody id="reg-tbody"></tbody>
@@ -2403,7 +2406,7 @@ function renderTable(){
     const el=document.getElementById('rsort-'+c);
     if(el) el.textContent=_regSort.col===c?(_regSort.dir===1?' ▲':' ▼'):'';
   });
-  if(!filtered.length){tbody.innerHTML='<tr><td colspan="21" class="no-data">'+(tableData.length?'조회 조건에 맞는 제안이 없습니다.':'등록된 제안이 없습니다.')+'</td></tr>';updCards(filtered);return;}
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="25" class="no-data">'+(tableData.length?'조회 조건에 맞는 제안이 없습니다.':'등록된 제안이 없습니다.')+'</td></tr>';updCards(filtered);return;}
   const canFR = currentUser && currentUser.dept === '품질팀';
   const canFC = currentUser && currentUser.dept === '공장장';
   const canSC = currentUser && (currentUser.dept === '부사장' || currentUser.dept === '대표이사');
@@ -2415,11 +2418,15 @@ function renderTable(){
     const frDis = (!canFR || r.firstConfirmed) ? 'disabled' : '';
     const fcDis = (!canFC || !r.firstReview) ? 'disabled' : '';
     const scDis = (!canSC || !r.firstConfirmed) ? 'disabled' : '';
-    // 1차 심사 점수: 품질팀(1차검토 전)·공장장(1차확정 전)만 수정 가능
-    const scoreDis = (!canFR && !canFC) ? 'disabled' :
-                     (canFR && r.firstReview) ? 'disabled' :
-                     (canFC && r.firstConfirmed) ? 'disabled' : '';
+    // 1차 검토결과 점수: 품질팀만, 1차검토 전에만 수정 가능
+    const scoreDis = (!canFR || r.firstReview) ? 'disabled' : '';
     const scoreStyle = scoreDis ? 'opacity:0.5;cursor:not-allowed;' : '';
+    // 1차 심사결과(공장장): 공장장만, 1차검토 완료 후, 1차확정 전
+    const frsDis = (!canFC || !r.firstReview || r.firstConfirmed) ? 'disabled' : '';
+    const frsStyle = frsDis ? 'opacity:0.5;cursor:not-allowed;background:#dce8f8;' : 'background:#dce8f8;';
+    const frsTit = !canFC ? '권한 없음' : (!r.firstReview ? '1차 검토 완료 후 가능' : (r.firstConfirmed ? '1차 확정 후 수정 불가' : '1차 심사결과 점수 입력'));
+    // 비고: 공장장만 수정 가능
+    const remarkDis = !canFC ? 'disabled' : '';
     // 2차 채택점수: 부사장·대표이사만 수정 가능
     const score2Dis = (!canSC || !r.firstConfirmed) ? 'disabled' : '';
     const score2Style = score2Dis ? 'opacity:0.5;cursor:not-allowed;background:#f0faf5;' : 'background:#f0faf5;';
@@ -2443,11 +2450,13 @@ function renderTable(){
 <td onclick="event.stopPropagation()"><input type="number" class="sc-input" min="0" max="20" value="${r.continuityScore||0}" ${scoreDis} onchange="updS(${rid},'continuityScore',this.value)" style="${scoreStyle}"/></td>
 <td onclick="event.stopPropagation()" style="text-align:center;">${!scoreDis?`<button onclick="event.stopPropagation();autoCalcInline(${rid})" style="font-size:10px;padding:2px 5px;background:#2d5a8c;color:#fff;border:none;border-radius:3px;cursor:pointer;" title="제안서 기준 자동 산출">⚡</button>`:'<span style="color:#ccc;font-size:10px;">-</span>'}</td>
 <td onclick="event.stopPropagation()" style="text-align:center;background:#e8edf5;"><input type="checkbox" ${r.firstReview?'checked':''} ${frDis} onchange="updF(${rid},'firstReview',this.checked)" style="width:16px;height:16px;${frDis?'cursor:not-allowed;opacity:0.4;':'cursor:pointer;'}accent-color:#1a3a5c;" title="${frDis?'권한 없음':'1차 검토'}"/></td>
+<td onclick="event.stopPropagation()" style="background:#dce8f8;">${r.firstReview?`<input type="number" class="sc-input" min="0" value="${r.firstResultScore||0}" ${frsDis} onchange="updFirstResult(${rid},this.value)" style="${frsStyle}" title="${frsTit}"/>`:`<span style="font-size:10px;color:#999;white-space:nowrap;line-height:1.4;">1차 검토 후<br>등록 가능</span>`}</td>
+<td id="fr1g-${rid}" style="background:#dce8f8;">${gradeHtml((r.firstResultScore||0)>0?(r.firstResultGrade||calcGrade(r.firstResultScore)):'-')}</td>
 <td onclick="event.stopPropagation()" style="text-align:center;background:#e8edf5;"><input type="checkbox" ${r.firstConfirmed?'checked':''} ${fcDis} onchange="updF(${rid},'firstConfirmed',this.checked)" style="width:16px;height:16px;${fcDis?'cursor:not-allowed;opacity:0.4;':'cursor:pointer;'}accent-color:#1a3a5c;" title="${fcDis?(canFC?'1차 검토 완료 후 가능':'권한 없음'):'1차 심사 확정'}"/></td>
 <td onclick="event.stopPropagation()" style="background:#f0faf5;">${r.firstConfirmed?`<input type="number" class="sc-input" min="0" value="${r.secondScore||0}" ${score2Dis} onchange="updSecond(${rid},this.value)" style="${score2Style}" title="${score2Title}"/>`:`<span style="font-size:10px;color:#999;white-space:nowrap;line-height:1.4;">1차 확정시<br>등록 가능</span>`}</td>
 <td id="sc2g-${rid}" style="background:#f0faf5;">${gradeHtml(r.secondScore>0?(r.secondGrade||calcGrade(r.secondScore)):'-')}</td>
 <td onclick="event.stopPropagation()" style="text-align:center;background:#e0f2ea;"><input type="checkbox" ${r.secondConfirmed?'checked':''} ${scDis} onchange="updF(${rid},'secondConfirmed',this.checked)" style="width:16px;height:16px;${scDis?'cursor:not-allowed;opacity:0.4;':'cursor:pointer;'}accent-color:#1a5c3a;" title="${scDis?(canSC?'1차 확정 후 가능':'권한 없음'):'2차 심사 확정'}"/></td>
-<td onclick="event.stopPropagation()"><input class="tbl-input" value="${escH(r.remark||'')}" onchange="updF(${rid},'remark',this.value)"/></td>
+<td onclick="event.stopPropagation()"><input class="tbl-input" value="${escH(r.remark||'')}" ${remarkDis} onchange="updF(${rid},'remark',this.value)" style="${remarkDis?'background:#f5f5f5;cursor:not-allowed;opacity:0.6;':''}"/></td>
 <td onclick="event.stopPropagation()"><button class="row-del" onclick="delRow(${rid})" title="삭제">&#128465;</button></td>
 </tr>`;
   });
@@ -2490,6 +2499,7 @@ function updF(rid,field,val){
   if(field==='firstReview' && !(currentUser&&currentUser.dept==='품질팀')) return;
   if(field==='firstConfirmed' && !(currentUser&&currentUser.dept==='공장장')) return;
   if(field==='secondConfirmed' && !(currentUser&&(currentUser.dept==='부사장'||currentUser.dept==='대표이사'))) return;
+  if(field==='remark' && !(currentUser&&currentUser.dept==='공장장')) return;
   // 상위 단계 확정 후 하위 변경 방지
   if(field==='firstReview' && r.firstConfirmed) return;
   r[field]=val;
@@ -2556,6 +2566,18 @@ function updSecond(rid,val){
   r.secondGrade=r.secondScore>0?calcGrade(r.secondScore):'-';
   const el=document.getElementById('sc2g-'+rid);
   if(el)el.innerHTML=gradeHtml(r.secondGrade);
+  saveData();
+}
+function updFirstResult(rid,val){
+  const r=tableData.find(x=>x.id==rid);
+  if(!r) return;
+  if(!r.firstReview){alert('1차 검토 완료 후 등록 가능합니다.');return;}
+  if(r.firstConfirmed){alert('1차 확정 후 수정 불가합니다.');return;}
+  if(!(currentUser&&currentUser.dept==='공장장')) return;
+  r.firstResultScore=parseInt(val)||0;
+  r.firstResultGrade=r.firstResultScore>0?calcGrade(r.firstResultScore):'-';
+  const el=document.getElementById('fr1g-'+rid);
+  if(el)el.innerHTML=gradeHtml(r.firstResultGrade);
   saveData();
 }
 function updModalSecond(){
@@ -2836,6 +2858,7 @@ function saveRow(){
   const score=Object.values(sc).reduce((a,b)=>a+b,0);
   const grade=calcGrade(score);
   const base={date,dept,proposer,theme,status:document.getElementById('fd-status').value,effectType:document.getElementById('fd-effectType').value,effectAmount:document.getElementById('fd-effectAmount').value,secondScore:parseInt(document.getElementById('fd-secondScore').value)||0,secondGrade:document.getElementById('fd-secondGradeDisplay').textContent||'-',remark:document.getElementById('fd-remark').value,grade,...sc};
+  if(!editId){base.firstResultScore=0;base.firstResultGrade='-';}
   if(editId){
     const r=tableData.find(x=>x.id==editId);
     if(r) Object.assign(r,base);
@@ -4033,14 +4056,17 @@ ${row2('접수 NO',`<b>${escH(fmtAccNo(r))}</b>`,'제안일자',escH(r.date||'-'
 ${row2('제안부서',escH(r.dept||'-'),'제안자',escH(r.proposer||'-'))}
 ${row2('진행상태',`<span class="badge badge-${r.status||'R'}">${stLabel}</span>`,'효과구분',escH(r.effectType||'-'))}
 ${row2('효과금액',escH(r.effectAmount||'-'),'제안주제','<span style="white-space:pre-wrap;">'+escH(r.theme||'-')+'</span>')}
-${secH('1차 심사결과','#2c3e6a')}
+${secH('1차 검토결과','#2c3e6a')}
 ${row2('유형효과(50)',r.typeScore||0,'실현성(30)',r.realizabilityScore||0)}
 ${row2('지속성(20)',r.continuityScore||0,'','')}
 ${row2('1차 합계',`<b>${score}점</b>`,'1차 등급',gradeHtml(grade))}
-${row2('1차 검토',chk(r.firstReview),'1차 확정',chk(r.firstConfirmed))}
+${row2('1차 검토',chk(r.firstReview),'','')}
+${secH('1차 심사결과','#2d5a9e')}
+${row2('채택(점수)',r.firstResultScore||0,'채택(등급)',gradeHtml((r.firstResultScore||0)>0?(r.firstResultGrade||calcGrade(r.firstResultScore)):'-'))}
+${row2('1차 확정',chk(r.firstConfirmed),'비고',escH(r.remark||'-'))}
 ${secH('2차 심사결과','#1a5c3a')}
 ${row2('채택점수',r.secondScore||0,'채택등급',gradeHtml(r.secondScore>0?(r.secondGrade||calcGrade(r.secondScore)):'-'))}
-${row2('2차 확정',chk(r.secondConfirmed),'비고',escH(r.remark||'-'))}
+${row2('2차 확정',chk(r.secondConfirmed),'','')}
 </table>`;
   document.getElementById('reg-view-body').innerHTML=html;
   const propBtn=document.getElementById('reg-view-prop-btn');
