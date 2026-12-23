@@ -1015,10 +1015,10 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
         <th colspan="6" style="background:#163060;min-width:290px;">1차 검토결과</th>
         <th rowspan="2" style="background:#2c3e6a;min-width:55px;cursor:pointer;" onclick="bulkCheck('firstReview')" title="전체 체크/해제">1차<br>검토<br><input type="checkbox" id="hdr-firstReview" style="width:13px;height:13px;accent-color:#fff;pointer-events:none;" /></th>
         <th colspan="6" style="background:#2d5a9e;min-width:290px;">1차 심사결과</th>
+        <th rowspan="2" style="min-width:90px;">비고</th>
         <th rowspan="2" style="background:#2c3e6a;min-width:55px;cursor:pointer;" onclick="bulkCheck('firstConfirmed')" title="전체 체크/해제">1차<br>확정<br><input type="checkbox" id="hdr-firstConfirmed" style="width:13px;height:13px;accent-color:#fff;pointer-events:none;" /></th>
         <th colspan="2" style="background:#1a5c3a;min-width:130px;">2차 심사결과</th>
         <th rowspan="2" style="background:#1a5c3a;min-width:55px;cursor:pointer;" onclick="bulkCheck('secondConfirmed')" title="전체 체크/해제">2차<br>확정<br><input type="checkbox" id="hdr-secondConfirmed" style="width:13px;height:13px;accent-color:#4aabf0;pointer-events:none;" /></th>
-        <th rowspan="2" style="min-width:90px;">비고</th>
         <th rowspan="2" style="width:30px;"></th>
        </tr>
        <tr>
@@ -2462,11 +2462,11 @@ function renderTable(){
 <td onclick="event.stopPropagation()" style="background:#dce8f8;">${r.firstReview?`<input type="number" class="sc-input" min="0" max="30" value="${r.firstResultRealizabilityScore||0}" ${frsDis} onchange="updFRS(${rid},'firstResultRealizabilityScore',this.value)" style="${frsStyle}" title="${frsTit}"/>`:''}</td>
 <td onclick="event.stopPropagation()" style="background:#dce8f8;">${r.firstReview?`<input type="number" class="sc-input" min="0" max="20" value="${r.firstResultContinuityScore||0}" ${frsDis} onchange="updFRS(${rid},'firstResultContinuityScore',this.value)" style="${frsStyle}" title="${frsTit}"/>`:''}</td>
 <td onclick="event.stopPropagation()" style="text-align:center;background:#dce8f8;">${(r.firstReview&&!frsDis)?`<button onclick="event.stopPropagation();autoCalcFRS(${rid})" style="font-size:10px;padding:2px 5px;background:#2d5a9e;color:#fff;border:none;border-radius:3px;cursor:pointer;" title="1차 검토결과 점수 복사">⚡</button>`:'<span style="color:#ccc;font-size:10px;">-</span>'}</td>
+<td onclick="event.stopPropagation()"><input class="tbl-input" value="${escH(r.remark||'')}" ${remarkDis} onchange="updF(${rid},'remark',this.value)" style="${remarkDis?'background:#f5f5f5;cursor:not-allowed;opacity:0.6;':''}"/></td>
 <td onclick="event.stopPropagation()" style="text-align:center;background:#e8edf5;"><input type="checkbox" ${r.firstConfirmed?'checked':''} ${fcDis} onchange="updF(${rid},'firstConfirmed',this.checked)" style="width:16px;height:16px;${fcDis?'cursor:not-allowed;opacity:0.4;':'cursor:pointer;'}accent-color:#1a3a5c;" title="${fcDis?(canFC?'1차 검토 완료 후 가능':'권한 없음'):'1차 심사 확정'}"/></td>
 <td onclick="event.stopPropagation()" style="background:#f0faf5;">${r.firstConfirmed?`<input type="number" class="sc-input" min="0" value="${r.secondScore||0}" ${score2Dis} onchange="updSecond(${rid},this.value)" style="${score2Style}" title="${score2Title}"/>`:`<span style="font-size:10px;color:#999;white-space:nowrap;line-height:1.4;">1차 확정시<br>등록 가능</span>`}</td>
 <td id="sc2g-${rid}" style="background:#f0faf5;">${gradeHtml(r.secondScore>0?(r.secondGrade||calcGrade(r.secondScore)):'-')}</td>
 <td onclick="event.stopPropagation()" style="text-align:center;background:#e0f2ea;"><input type="checkbox" ${r.secondConfirmed?'checked':''} ${scDis} onchange="updF(${rid},'secondConfirmed',this.checked)" style="width:16px;height:16px;${scDis?'cursor:not-allowed;opacity:0.4;':'cursor:pointer;'}accent-color:#1a5c3a;" title="${scDis?(canSC?'1차 확정 후 가능':'권한 없음'):'2차 심사 확정'}"/></td>
-<td onclick="event.stopPropagation()"><input class="tbl-input" value="${escH(r.remark||'')}" ${remarkDis} onchange="updF(${rid},'remark',this.value)" style="${remarkDis?'background:#f5f5f5;cursor:not-allowed;opacity:0.6;':''}"/></td>
 <td onclick="event.stopPropagation()"><button class="row-del" onclick="delRow(${rid})" title="삭제">&#128465;</button></td>
 </tr>`;
   });
