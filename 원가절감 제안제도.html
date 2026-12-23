@@ -2429,9 +2429,11 @@ function renderTable(){
     const frsDis = (!canFC || !r.firstReview || r.firstConfirmed) ? 'disabled' : '';
     const frsStyle = frsDis ? 'opacity:0.5;cursor:not-allowed;background:#dce8f8;' : 'background:#dce8f8;';
     const frsTit = !canFC ? '권한 없음' : (!r.firstReview ? '1차 검토 완료 후 가능' : (r.firstConfirmed ? '1차 확정 후 수정 불가' : '1차 심사결과 점수 입력'));
-    // 1차 검토 완료됐으나 유형효과 미설정 시 효과금액 기준 자동 계산
+    // 1차 검토 완료됐으나 미설정 시: 유형효과=효과금액 기준, 실현성/지속성=1차 검토결과 값
     if(r.firstReview && !r.firstResultTypeScore){
       r.firstResultTypeScore=calcAutoScore(r.effectAmount,0,0).typeScore;
+      if(!r.firstResultRealizabilityScore) r.firstResultRealizabilityScore=r.realizabilityScore||0;
+      if(!r.firstResultContinuityScore) r.firstResultContinuityScore=r.continuityScore||0;
       saveData();
     }
     const frsTotal = (r.firstResultTypeScore||0)+(r.firstResultRealizabilityScore||0)+(r.firstResultContinuityScore||0);
@@ -2518,10 +2520,11 @@ function updF(rid,field,val){
   // 상위 단계 확정 후 하위 변경 방지
   if(field==='firstReview' && r.firstConfirmed) return;
   r[field]=val;
-  // 1차 검토 완료 시 유형효과 자동 계산
+  // 1차 검토 완료 시 유형효과 자동계산 + 실현성/지속성 1차 검토결과 값으로 기본 셋팅
   if(field==='firstReview' && val){
-    const scores=calcAutoScore(r.effectAmount,0,0);
-    r.firstResultTypeScore=scores.typeScore;
+    r.firstResultTypeScore=calcAutoScore(r.effectAmount,0,0).typeScore;
+    r.firstResultRealizabilityScore=r.realizabilityScore||0;
+    r.firstResultContinuityScore=r.continuityScore||0;
     const total=(r.firstResultTypeScore||0)+(r.firstResultRealizabilityScore||0)+(r.firstResultContinuityScore||0);
     r.firstResultScore=total;r.firstResultGrade=total>0?calcGrade(total):'-';
   }
