@@ -2429,6 +2429,11 @@ function renderTable(){
     const frsDis = (!canFC || !r.firstReview || r.firstConfirmed) ? 'disabled' : '';
     const frsStyle = frsDis ? 'opacity:0.5;cursor:not-allowed;background:#dce8f8;' : 'background:#dce8f8;';
     const frsTit = !canFC ? '권한 없음' : (!r.firstReview ? '1차 검토 완료 후 가능' : (r.firstConfirmed ? '1차 확정 후 수정 불가' : '1차 심사결과 점수 입력'));
+    // 1차 검토 완료됐으나 유형효과 미설정 시 효과금액 기준 자동 계산
+    if(r.firstReview && !r.firstResultTypeScore){
+      r.firstResultTypeScore=calcAutoScore(r.effectAmount,0,0).typeScore;
+      saveData();
+    }
     const frsTotal = (r.firstResultTypeScore||0)+(r.firstResultRealizabilityScore||0)+(r.firstResultContinuityScore||0);
     if(frsTotal>0){r.firstResultScore=frsTotal;r.firstResultGrade=calcGrade(frsTotal);}
     // 비고: 공장장만 수정 가능
