@@ -252,7 +252,7 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
     <div class="form-group"><label>제안자 *</label><select id="fd-proposer"><option value="">부서를 먼저 선택하세요</option></select></div>
     <div class="form-group form-grid-full"><label>제안 테마명 *</label><textarea id="fd-theme" rows="3" placeholder="제안 내용을 상세히 입력하세요"></textarea></div>
     <div class="form-group"><label>효과분석</label><select id="fd-effectType"></select></div>
-    <div class="form-group"><label>효과금액</label><input type="text" id="fd-effectAmount" placeholder="예: 1,200,000 또는 -"/></div>
+    <div class="form-group"><label>효과금액</label><input type="text" id="fd-effectAmount" placeholder="예: 1,200,000 또는 -" oninput="updModalTypeScore()"/></div>
     <div class="form-group"><label>2차 심사결과 - 채택(점수)</label><input type="number" id="fd-secondScore" min="0" value="0" oninput="updModalSecond()" style="width:100%;padding:8px 10px;border:1px solid #dee2e6;border-radius:5px;font-size:12.5px;font-family:inherit;"/></div>
     <div class="form-group"><label>2차 심사결과 - 채택(등급)</label><div id="fd-secondGradeDisplay" style="padding:8px 10px;font-weight:700;font-size:13px;color:#1a3a5c;">-</div></div>
     <div class="form-group"><label>비고</label><input type="text" id="fd-remark" placeholder="비고 입력"/></div>
@@ -265,7 +265,7 @@ body.mobile-mode{overflow:auto;height:auto;min-height:100vh;flex-direction:colum
      <span style="font-size:10px;color:#888;">제안서 저장 시에도 자동 산출됩니다</span>
     </div>
     <div class="score-row">
-     <div class="score-item"><label>유형효과점수<br>(최대 50)</label><input type="number" id="fd-typeScore" min="0" max="50" value="0" oninput="updModalScore()"/></div>
+     <div class="score-item"><label>유형효과점수<br>(효과금액 자동)</label><input type="number" id="fd-typeScore" min="0" max="50" value="0" readonly style="background:#f0f4f8;cursor:not-allowed;"/></div>
      <div class="score-item"><label>실현성<br>(최대 30)</label><input type="number" id="fd-realizabilityScore" min="0" max="30" value="0" oninput="updModalScore()"/></div>
      <div class="score-item"><label>지속성<br>(최대 20)</label><input type="number" id="fd-continuityScore" min="0" max="20" value="0" oninput="updModalScore()"/></div>
      <div class="score-summary">
@@ -2451,7 +2451,7 @@ function renderTable(){
 <td style="text-align:right;white-space:nowrap;">${escH(r.effectAmount||'-')}</td>
 <td class="sc-total" id="st-${rid}">${score}</td>
 <td id="gc-${rid}">${gradeHtml(grade)}</td>
-<td onclick="event.stopPropagation()"><input type="number" class="sc-input" min="0" max="50" value="${r.typeScore||0}" ${scoreDis} onchange="updS(${rid},'typeScore',this.value)" style="${scoreStyle}"/></td>
+<td style="${scoreStyle}text-align:center;">${calcAutoScore(r.effectAmount,0,0).typeScore||0}</td>
 <td onclick="event.stopPropagation()"><input type="number" class="sc-input" min="0" max="30" value="${r.realizabilityScore||0}" ${scoreDis} onchange="updS(${rid},'realizabilityScore',this.value)" style="${scoreStyle}"/></td>
 <td onclick="event.stopPropagation()"><input type="number" class="sc-input" min="0" max="20" value="${r.continuityScore||0}" ${scoreDis} onchange="updS(${rid},'continuityScore',this.value)" style="${scoreStyle}"/></td>
 <td onclick="event.stopPropagation()" style="text-align:center;">${!scoreDis?`<button onclick="event.stopPropagation();autoCalcInline(${rid})" style="font-size:10px;padding:2px 5px;background:#2d5a8c;color:#fff;border:none;border-radius:3px;cursor:pointer;" title="제안서 기준 자동 산출">⚡</button>`:'<span style="color:#ccc;font-size:10px;">-</span>'}</td>
@@ -2532,10 +2532,8 @@ function updF(rid,field,val){
 function autoCalcInline(rid){
   const r=tableData.find(x=>x.id==rid);
   if(!r)return;
-  const scores=calcAutoScore(r.effectAmount,r.proposal?.realizability,r.proposal?.continuity);
+  const scores=calcAutoScore(r.effectAmount,0,0);
   r.typeScore=scores.typeScore;
-  r.realizabilityScore=scores.realizabilityScore;
-  r.continuityScore=scores.continuityScore;
   r.grade=calcGrade(calcScore(r));
   saveData();
   renderTable();
@@ -2825,16 +2823,16 @@ function autoCalcScoreFromProposal(){
   const rid=document.getElementById('m-edit-id')?.value;
   const r=rid?tableData.find(x=>x.id==rid):null;
   const amount=r?r.effectAmount:document.getElementById('fd-effectAmount')?.value||'-';
-  const proposal=r?.proposal||null;
-  const realizability=proposal?.realizability||0;
-  const continuity=proposal?.continuity||0;
-  const scores=calcAutoScore(amount,realizability,continuity);
+  const scores=calcAutoScore(amount,0,0);
   document.getElementById('fd-typeScore').value=scores.typeScore;
-  document.getElementById('fd-realizabilityScore').value=scores.realizabilityScore;
-  document.getElementById('fd-continuityScore').value=scores.continuityScore;
   updModalScore();
-  const info=`유형효과: ${scores.typeScore}점 / 실현성: ${scores.realizabilityScore}점 / 지속성: ${scores.continuityScore}점\n합계: ${scores.typeScore+scores.realizabilityScore+scores.continuityScore}점`;
-  alert('자동 집계 완료\n'+info);
+  alert('유형효과 자동 집계 완료\n유형효과: '+scores.typeScore+'점');
+}
+function updModalTypeScore(){
+  const amount=document.getElementById('fd-effectAmount').value;
+  const typeScore=calcAutoScore(amount,0,0).typeScore;
+  document.getElementById('fd-typeScore').value=typeScore;
+  updModalScore();
 }
 function updModalScore(){
   const ids=['fd-typeScore','fd-realizabilityScore','fd-continuityScore'];
@@ -2889,7 +2887,9 @@ function saveRow(){
   const proposer=document.getElementById('fd-proposer').value;
   const theme=document.getElementById('fd-theme').value.trim();
   if(!date||!dept||!proposer||!theme){alert('제안일자, 부서, 제안자, 테마명은 필수입니다.');return;}
-  const sc={typeScore:parseInt(document.getElementById('fd-typeScore').value)||0,realizabilityScore:parseInt(document.getElementById('fd-realizabilityScore').value)||0,continuityScore:parseInt(document.getElementById('fd-continuityScore').value)||0};
+  const _effectAmount=document.getElementById('fd-effectAmount').value;
+  const _autoType=calcAutoScore(_effectAmount,0,0).typeScore;
+  const sc={typeScore:_autoType,realizabilityScore:parseInt(document.getElementById('fd-realizabilityScore').value)||0,continuityScore:parseInt(document.getElementById('fd-continuityScore').value)||0};
   const score=Object.values(sc).reduce((a,b)=>a+b,0);
   const grade=calcGrade(score);
   const base={date,dept,proposer,theme,status:document.getElementById('fd-status').value,effectType:document.getElementById('fd-effectType').value,effectAmount:document.getElementById('fd-effectAmount').value,secondScore:parseInt(document.getElementById('fd-secondScore').value)||0,secondGrade:document.getElementById('fd-secondGradeDisplay').textContent||'-',remark:document.getElementById('fd-remark').value,grade,...sc};
