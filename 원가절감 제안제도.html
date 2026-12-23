@@ -2600,10 +2600,11 @@ function autoCalcFRS(rid){
   if(!r.firstReview){alert('1차 검토 완료 후 등록 가능합니다.');return;}
   if(r.firstConfirmed){alert('1차 확정 후 수정 불가합니다.');return;}
   if(!(currentUser&&currentUser.dept==='공장장')) return;
-  r.firstResultTypeScore=r.typeScore||0;
-  r.firstResultRealizabilityScore=r.realizabilityScore||0;
-  r.firstResultContinuityScore=r.continuityScore||0;
-  const total=(r.firstResultTypeScore)+(r.firstResultRealizabilityScore)+(r.firstResultContinuityScore);
+  const scores=calcAutoScore(r.effectAmount,r.proposal?.realizability,r.proposal?.continuity);
+  r.firstResultTypeScore=scores.typeScore;
+  r.firstResultRealizabilityScore=scores.realizabilityScore;
+  r.firstResultContinuityScore=scores.continuityScore;
+  const total=scores.typeScore+scores.realizabilityScore+scores.continuityScore;
   r.firstResultScore=total;
   r.firstResultGrade=total>0?calcGrade(total):'-';
   saveData();
