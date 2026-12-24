@@ -2237,6 +2237,27 @@ async function sbSync(){
     setSbStatus(res.ok?'synced':'error',res.ok?null:'HTTP '+res.status);
   }catch(e){setSbStatus('error',e.message);}
 }
+// 시상금액 override 전용 동기화 (id=3 별도 행, tableData sbSync와 충돌 없음)
+async function sbSyncAwardOverrides(){
+  try{
+    const overrides=JSON.parse(localStorage.getItem('ssat_award_overrides')||'{}');
+    await fetch(SB_URL+'/rest/v1/app_data',{
+      method:'POST',
+      headers:{...SB_H,'Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify({id:3,table_data:overrides,updated_at:new Date().toISOString()})
+    });
+  }catch(e){}
+}
+async function sbLoadAwardOverrides(){
+  try{
+    const res=await fetch(SB_URL+'/rest/v1/app_data?id=eq.3&select=table_data',{headers:SB_H});
+    if(!res.ok) return;
+    const rows=await res.json();
+    if(rows&&rows[0]&&rows[0].table_data){
+      localStorage.setItem('ssat_award_overrides',JSON.stringify(rows[0].table_data));
+    }
+  }catch(e){}
+}
 async function sbLoad(){
   setSbStatus('loading');
   try{
@@ -2253,6 +2274,8 @@ async function sbLoad(){
         const r2=await fetch(SB_URL+'/rest/v1/app_data?id=eq.2&select=table_data',{headers:SB_H});
         if(r2.ok){const d2=await r2.json();if(d2&&d2[0]&&Array.isArray(d2[0].table_data)&&d2[0].table_data.length>0)saveUsers(d2[0].table_data);}
       }catch(e2){}
+      // id=3 행에서 시상금액 override 불러오기
+      await sbLoadAwardOverrides();
       return true;
     }
     setSbStatus('synced');
@@ -2675,10 +2698,10 @@ function renderResults(){
   const periodEl=document.getElementById('res-year-period');
   if(titleEl) titleEl.textContent=(yr?yr+'년 ':'')+'연간실적 결과보고';
   if(periodEl) periodEl.textContent=yr?'기간 : '+yr+'.1월 ~ '+yr+'년 12월':'기간 : 전체';
-  // 시상금액 override 로드 (부사장/대표이사 수동 입력값)
+  // 시상금액 override 로드 (부사장/대표이사 수동 입력값, id=3 별도 동기화)
   const awardYrKey=yr||'all';
   let awardOverride={};
-  try{const aw=JSON.parse(localStorage.getItem('ssat_awards')||'{}');awardOverride=(aw.awardAmountOverrides&&aw.awardAmountOverrides[awardYrKey])||{};}catch(e){}
+  try{const ov=JSON.parse(localStorage.getItem('ssat_award_overrides')||'{}');awardOverride=ov[awardYrKey]||{};}catch(e){}
   const canEditAward=currentUser&&(currentUser.dept==='부사장'||currentUser.dept==='대표이사');
   // 집계 (2차 채택점수 기반)
   const cmap={},adoptMap={},sc2map={},amap={};
@@ -2731,13 +2754,12 @@ function renderResults(){
 
 function setAwardOverride(yr,name,val){
   if(!(currentUser&&(currentUser.dept==='부사장'||currentUser.dept==='대표이사'))) return;
-  let awards={};
-  try{awards=JSON.parse(localStorage.getItem('ssat_awards')||'{}');}catch(e){}
-  if(!awards.awardAmountOverrides) awards.awardAmountOverrides={};
-  if(!awards.awardAmountOverrides[yr]) awards.awardAmountOverrides[yr]={};
-  awards.awardAmountOverrides[yr][name]=parseInt(String(val).replace(/,/g,''))||0;
-  localStorage.setItem('ssat_awards',JSON.stringify(awards));
-  sbSync();
+  let ov={};
+  try{ov=JSON.parse(localStorage.getItem('ssat_award_overrides')||'{}');}catch(e){}
+  if(!ov[yr]) ov[yr]={};
+  ov[yr][name]=parseInt(String(val).replace(/,/g,''))||0;
+  localStorage.setItem('ssat_award_overrides',JSON.stringify(ov));
+  sbSyncAwardOverrides();
   renderResults();
 }
 // 팀별 제안자 목록: DP 고정 멤버 + 승인된 회원 통합
