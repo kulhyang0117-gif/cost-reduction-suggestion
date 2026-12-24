@@ -2676,9 +2676,9 @@ function renderResults(){
   if(titleEl) titleEl.textContent=(yr?yr+'년 ':'')+'연간실적 결과보고';
   if(periodEl) periodEl.textContent=yr?'기간 : '+yr+'.1월 ~ '+yr+'년 12월':'기간 : 전체';
   // 시상금액 override 로드 (부사장/대표이사 수동 입력값)
-  const awardKey='ssat_award_override_'+(yr||'all');
+  const awardYrKey=yr||'all';
   let awardOverride={};
-  try{awardOverride=JSON.parse(localStorage.getItem(awardKey)||'{}');}catch(e){}
+  try{const aw=JSON.parse(localStorage.getItem('ssat_awards')||'{}');awardOverride=(aw.awardAmountOverrides&&aw.awardAmountOverrides[awardYrKey])||{};}catch(e){}
   const canEditAward=currentUser&&(currentUser.dept==='부사장'||currentUser.dept==='대표이사');
   // 집계 (2차 채택점수 기반)
   const cmap={},adoptMap={},sc2map={},amap={};
@@ -2704,7 +2704,7 @@ function renderResults(){
   document.getElementById('res-tbody').innerHTML=entries.map(e=>{
     grand+=e.a;tc+=e.c;adoptTc+=e.adopt;
     const amtCell=canEditAward
-      ?`<td class="amount-cell"><input type="number" min="0" value="${e.a}" onchange="setAwardOverride('${awardKey}','${e.n.replace(/'/g,"\\'")}',this.value)" style="width:90px;padding:3px 6px;border:1px solid #c8d0da;border-radius:4px;font-size:12px;text-align:right;font-family:inherit;" title="시상금액 수동 입력 (부사장/대표이사)"/></td>`
+      ?`<td class="amount-cell"><input type="text" value="${e.a.toLocaleString()}" onfocus="this.value=this.value.replace(/,/g,'')" onblur="this.value=parseInt(this.value.replace(/,/g,'')||0).toLocaleString()" onchange="setAwardOverride('${awardYrKey}','${e.n.replace(/'/g,"\\'")}',this.value)" style="width:100px;padding:3px 6px;border:1px solid #c8d0da;border-radius:4px;font-size:12px;text-align:right;font-family:inherit;" title="시상금액 수동 입력 (부사장/대표이사)"/></td>`
       :`<td class="amount-cell">${e.a.toLocaleString()}</td>`;
     return'<tr><td>'+e.c+'</td><td>'+e.adopt+'</td><td>'+e.n+'</td>'+amtCell+'</tr>';
   }).join('');
@@ -2729,12 +2729,15 @@ function renderResults(){
   if(tn&&!tn.value)tn.value=topDept;
 }
 
-function setAwardOverride(awardKey,name,val){
+function setAwardOverride(yr,name,val){
   if(!(currentUser&&(currentUser.dept==='부사장'||currentUser.dept==='대표이사'))) return;
-  let ov={};
-  try{ov=JSON.parse(localStorage.getItem(awardKey)||'{}');}catch(e){}
-  ov[name]=parseInt(val)||0;
-  localStorage.setItem(awardKey,JSON.stringify(ov));
+  let awards={};
+  try{awards=JSON.parse(localStorage.getItem('ssat_awards')||'{}');}catch(e){}
+  if(!awards.awardAmountOverrides) awards.awardAmountOverrides={};
+  if(!awards.awardAmountOverrides[yr]) awards.awardAmountOverrides[yr]={};
+  awards.awardAmountOverrides[yr][name]=parseInt(String(val).replace(/,/g,''))||0;
+  localStorage.setItem('ssat_awards',JSON.stringify(awards));
+  sbSync();
   renderResults();
 }
 // 팀별 제안자 목록: DP 고정 멤버 + 승인된 회원 통합
