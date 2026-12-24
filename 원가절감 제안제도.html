@@ -2429,6 +2429,13 @@ function renderTable(){
     const frsDis = (!canFC || !r.firstReview || r.firstConfirmed) ? 'disabled' : '';
     const frsStyle = frsDis ? 'opacity:0.5;cursor:not-allowed;background:#dce8f8;' : 'background:#dce8f8;';
     const frsTit = !canFC ? '권한 없음' : (!r.firstReview ? '1차 확정 완료 후 가능' : (r.firstConfirmed ? '2차 확정 후 수정 불가' : '2차 심사결과 점수 입력'));
+    // 2차 확정됐으나 최종 심사결과 채택점수 미설정 시 2차 심사결과 값으로 보정
+    if(r.firstConfirmed && !r.secondScore){
+      const frsTotal=(r.firstResultTypeScore||0)+(r.firstResultRealizabilityScore||0)+(r.firstResultContinuityScore||0);
+      r.secondScore=frsTotal||r.firstResultScore||0;
+      r.secondGrade=r.secondScore>0?calcGrade(r.secondScore):'-';
+      saveData();
+    }
     // 1차 확정 완료됐으나 미설정 시 각 필드 독립적으로 보정
     if(r.firstReview){
       let changed=false;
@@ -2521,6 +2528,12 @@ function updF(rid,field,val){
   // 상위 단계 확정 후 하위 변경 방지
   if(field==='firstReview' && r.firstConfirmed) return;
   r[field]=val;
+  // 2차 확정 완료 시 최종 심사결과 채택점수를 2차 심사결과 채택점수로 기본 셋팅
+  if(field==='firstConfirmed' && val && !r.secondScore){
+    const frsTotal=(r.firstResultTypeScore||0)+(r.firstResultRealizabilityScore||0)+(r.firstResultContinuityScore||0);
+    r.secondScore=frsTotal||r.firstResultScore||0;
+    r.secondGrade=r.secondScore>0?calcGrade(r.secondScore):'-';
+  }
   // 1차 확정 완료 시 유형효과 자동계산 + 실현성/지속성 1차 심사결과 값으로 기본 셋팅
   if(field==='firstReview' && val){
     r.firstResultTypeScore=calcAutoScore(r.effectAmount,0,0).typeScore;
